@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Digital Clock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 300;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(0, 180, 219, 0.3);
+        }
+
+        .clock-container {
+            background: rgba(10, 10, 20, 0.7);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clock-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00b4db, #0083b0, #00b4db);
+            z-index: -1;
+            border-radius: 22px;
+            opacity: 0.2;
+        }
+
+        .clock {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2.5rem, 8vw, 7rem);
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 180, 219, 0.7),
+                         0 0 20px rgba(0, 180, 219, 0.5),
+                         0 0 30px rgba(0, 180, 219, 0.3);
+            color: #e0f7ff;
+            letter-spacing: 5px;
+        }
+
+        .colon {
+            animation: pulse 1s infinite;
+            color: #00b4db;
+        }
+
+        .date {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #a0d2e8;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .style-btn {
+            background: rgba(20, 20, 40, 0.7);
+            border: 1px solid rgba(0, 180, 219, 0.3);
+            color: #a0d2e8;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .style-btn:hover {
+            background: rgba(0, 180, 219, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 219, 0.2);
+        }
+
+        .style-btn.active {
+            background: rgba(0, 180, 219, 0.3);
+            border-color: rgba(0, 180, 219, 0.7);
+            box-shadow: 0 0 15px rgba(0, 180, 219, 0.3);
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: rgba(160, 210, 232, 0.7);
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Retro Style */
+        .retro {
+            background: rgba(5, 5, 5, 0.9);
+        }
+
+        .retro .clock {
+            color: #ff3b30;
+            text-shadow: 0 0 10px rgba(255, 59, 48, 0.8),
+                         0 0 20px rgba(255, 59, 48, 0.6),
+                         0 0 30px rgba(255, 59, 48, 0.4);
+        }
+
+        .retro .colon {
+            color: #ff3b30;
+        }
+
+        .retro .date {
+            color: #ff7b70;
+        }
+
+        .retro::before {
+            background: linear-gradient(45deg, #ff3b30, #ff7b70, #ff3b30);
+        }
+
+        /* Holographic Style */
+        .holographic {
+            background: rgba(5, 15, 25, 0.8);
+        }
+
+        .holographic .clock {
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8),
+                         0 0 20px rgba(0, 255, 255, 0.6),
+                         0 0 30px rgba(0, 255, 255, 0.4),
+                         0 0 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .holographic .colon {
+            color: #00ffff;
+        }
+
+        .holographic .date {
+            color: #80ffff;
+        }
+
+        .holographic::before {
+            background: linear-gradient(45deg, #00ffff, #0080ff, #00ffff);
+        }
+
+        /* Minimalist Style */
+        .minimalist {
+            background: rgba(250, 250, 255, 0.95);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .minimalist .clock {
+            color: #222;
+            text-shadow: none;
+            font-weight: 600;
+        }
+
+        .minimalist .colon {
+            color: #444;
+            animation: none;
+        }
+
+        .minimalist .date {
+            color: #666;
+        }
+
+        .minimalist::before {
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .clock {
+                gap: 5px;
+                letter-spacing: 3px;
+            }
+            
+            .clock-container {
+                padding: 30px 20px;
+            }
+            
+            .controls {
+                gap: 10px;
+            }
+            
+            .style-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .clock {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .colon {
+                display: none;
+            }
+            
+            .time-segment {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Modern Digital Clock</h1>
+        
+        <div class="clock-container" id="clockContainer">
+            <div class="date" id="dateDisplay"></div>
+            <div class="clock">
+                <span class="time-segment" id="hours">00</span>
+                <span class="colon">:</span>
+                <span class="time-segment" id="minutes">00</span>
+                <span class="colon">:</span>
+                <span class="time-segment" id="seconds">00</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="style-btn active" data-style="modern">Modern</button>
+            <button class="style-btn" data-style="retro">Retro</button>
+            <button class="style-btn" data-style="holographic">Holographic</button>
+            <button class="style-btn" data-style="minimalist">Minimalist</button>
+        </div>
+        
+        <div class="footer">
+            <p>A sleek, modern digital clock display with glowing LED digits showing the current time in HH:MM:SS format. Fully responsive and suitable for both desktop and mobile layouts.</p>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            
+            // Format time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            // Update time display
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+            
+            // Format and update date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            document.getElementById('dateDisplay').textContent = dateString;
+        }
+        
+        // Style switching functionality
+        document.querySelectorAll('.style-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.style-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Apply the selected style
+                const style = this.getAttribute('data-style');
+                const clockContainer = document.getElementById('clockContainer');
+                
+                // Remove all style classes
+                clockContainer.classList.remove('modern', 'retro', 'holographic', 'minimalist');
+                
+                // Add the selected style class
+                if (style !== 'modern') {
+                    clockContainer.classList.add(style);
+                }
+            });
+        });
+        
+        // Initialize clock and update every second
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
